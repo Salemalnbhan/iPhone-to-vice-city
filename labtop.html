@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لابتوب العصابات — PS / VICE CITY</title>
+    <style>
+        :root {
+            --bg-1: #070814;
+            --bg-2: #14112b;
+            --panel: rgba(20, 24, 46, 0.92);
+            --border: rgba(139, 92, 246, 0.42);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --purple: #8b5cf6;
+            --cyan: #38bdf8;
+            --red: #ef4444;
+            --green: #22c55e;
+            --gold: #fbbf24;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Tahoma", sans-serif; }
+        html, body { margin: 0; min-height: 100%; background: radial-gradient(circle at 20% 15%, rgba(139,92,246,0.24), transparent 45%), radial-gradient(circle at 85% 80%, rgba(56,189,248,0.18), transparent 50%), linear-gradient(160deg, var(--bg-1), var(--bg-2)); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 18px; }
+        button:focus-visible, .zone:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 6px rgba(251,191,36,0.25); }
+        .laptop-shell { width: 1160px; max-width: 100%; background: #1e2235; border: 2px solid rgba(255,255,255,0.16); border-radius: 26px 26px 12px 12px; padding: 14px 14px 18px; box-shadow: 0 30px 90px rgba(0,0,0,0.85); }
+        .laptop-top-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px 10px; font-size: 13px; color: var(--muted); }
+        .cam-dot { width: 10px; height: 10px; border-radius: 50%; background: #0f172a; border: 1px solid rgba(255,255,255,0.28); }
+        .screen { position: relative; min-height: 600px; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 75% 20%, rgba(139,92,246,0.28), transparent 45%), linear-gradient(180deg, #0b0e1f, #070812); border: 1px solid var(--border); display: flex; flex-direction: column; }
+        .os-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: rgba(9, 12, 26, 0.94); border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
+        .badge-vc { background: linear-gradient(135deg, var(--purple), var(--cyan)); color: #fff; font-weight: 800; padding: 4px 12px; border-radius: 999px; font-size: 12px; }
+        .lock-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; }
+        .lock-clock { font-size: 72px; font-weight: 800; line-height: 1; }
+        .lock-apps { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+        .tile-btn { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18); color: #fff; border-radius: 16px; padding: 16px 24px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .desktop { display: none; flex: 1; grid-template-columns: 260px 1fr; min-height: 540px; }
+        .desktop.active { display: grid; }
+        .sidebar { background: rgba(11, 14, 28, 0.94); border-left: 1px solid rgba(255,255,255,0.1); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .nav-btn { width: 100%; text-align: right; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+        .nav-btn.active, .nav-btn:hover { color: #fff; background: rgba(139,92,246,0.24); border-color: var(--border); }
+        .alert-dot { background: var(--red); color: #fff; font-size: 12px; padding: 2px 9px; border-radius: 999px; }
+        .workspace { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        .win-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 17px; }
+        .close-x { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(239,68,68,0.6); background: rgba(239,68,68,0.22); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .card { background: var(--panel); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 16px; }
+        .stat-num { font-size: 30px; font-weight: 800; color: var(--cyan); margin-top: 4px; }
+        .map-box { position: relative; height: 340px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: radial-gradient(circle at 30% 30%, rgba(56,189,248,0.16), transparent 45%), repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 40px), repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 40px), #0a0f24; }
+        .zone { position: absolute; border-radius: 14px; padding: 12px 16px; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; min-width: 170px; text-align: right; color: #fff; }
+        .zone.selected { box-shadow: 0 0 0 3px #fff; }
+        .spray-wall { position: relative; height: 280px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 32px), repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 64px), #16192b; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
+        .spray-pct { position: absolute; top: 14px; left: 14px; background: rgba(0,0,0,0.7); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--gold); }
+        .tag-logo { font-size: 72px; font-weight: 900; letter-spacing: 6px; color: transparent; -webkit-text-stroke: 3px var(--cyan); transition: 0.25s ease; }
+        .tag-logo.done { color: var(--purple); -webkit-text-stroke: 2px #fff; text-shadow: 0 0 36px rgba(139,92,246,0.95); }
+        .btn-primary { background: linear-gradient(135deg, var(--purple), #6366f1); color: #fff; border: none; border-radius: 14px; padding: 13px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .btn-warn { background: rgba(239,68,68,0.2); color: #fecaca; border: 1px solid rgba(239,68,68,0.5); border-radius: 14px; padding: 13px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .alert-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); font-size: 15px; }
+        .ps-hint { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 18px; background: rgba(9, 12, 26, 0.94); border-top: 1px solid rgba(255,255,255,0.08); font-size: 13px; color: var(--muted); }
+        .toast { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1px solid var(--cyan); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; display: none; z-index: 30; white-space: nowrap; }
+    </style>
+</head>
+<body>
+<div class="laptop-shell">
+    <div class="laptop-top-bar">
+        <span>VC-LAPTOP • PS4/PS5 EDITION</span>
+        <div class="cam-dot"></div>
+        <span id="topClock">10:30</span>
+    </div>
+    <div class="screen">
+        <div class="os-header">
+            <div style="display:flex;align-items:center;gap:10px;"><span class="badge-vc">VC</span><strong>نظام العصابات</strong></div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <span id="gangLabel" style="color:var(--gold);font-weight:700;">عصابة الفجر</span>
+                <button class="btn-warn" style="padding:7px 14px;font-size:13px;" onclick="lockLaptop()">قفل (△)</button>
+            </div>
+        </div>
+        <div class="toast" id="toast"></div>
+
+        <div class="lock-screen" id="lockScreen">
+            <div class="lock-clock" id="lockClock">10:30</div>
+            <div style="color:var(--muted);font-size:16px;">تحرك بأسهم السوني واضغط X للفتح</div>
+            <div class="lock-apps">
+                <button class="tile-btn" onclick="openDesktop('gang')">🛡️ تطبيق العصابة</button>
+                <button class="tile-btn" onclick="openDesktop('map')">🗺️ الخريطة</button>
+                <button class="tile-btn" onclick="openDesktop('spray')">🎨 البخاخ</button>
+                <button class="tile-btn" onclick="openDesktop('alerts')">🚨 التنبيهات</button>
+            </div>
+        </div>
+
+        <div class="desktop" id="desktop">
+            <aside class="sidebar">
+                <button class="nav-btn active" data-tab="gang" onclick="switchTab('gang')"><span>🛡️ العصابة</span></button>
+                <button class="nav-btn" data-tab="map" onclick="switchTab('map')"><span>🗺️ خريطة المناطق</span></button>
+                <button class="nav-btn" data-tab="spray" onclick="switchTab('spray')"><span>🎨 رش الشعار</span></button>
+                <button class="nav-btn" data-tab="alerts" onclick="switchTab('alerts')"><span>🚨 التنبيهات</span><span class="alert-dot" id="alertCount">1</span></button>
+            </aside>
+            <main class="workspace">
+                <section id="tab-gang" class="tab-view">
+                    <div class="win-head"><strong>لوحة العصابة — أعضاءك ومناطقك</strong><button class="close-x" onclick="lockLaptop()">✕</button></div>
+                    <div class="stats-grid" style="margin-top:12px;">
+                        <div class="card"><div style="color:var(--muted);font-size:13px;">الأعضاء</div><div class="stat-num" id="memberCount">12</div></div>
+                        <div class="card"><div style="color:var(--muted);font-size:13px;">مناطق تحت السيطرة</div><div class="stat-num" id="ownedCount">1</div></div>
+                        <div class="card"><div style="color:var(--muted);font-size:13px;">البلاغات النشطة</div><div class="stat-num" id="activeAlertNum" style="color:var(--red);">1</div></div>
+                    </div>
+                    <div class="card" style="margin-top:14px;">
+                        <div style="font-weight:700;margin-bottom:8px;">أعضاء العصابة</div>
+                        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span>الزعيم • سالم</span><span style="color:var(--green);">متصل</span></div>
+                        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span>الذراع الأيمن • طارق</span><span style="color:var(--cyan);">في الحارة</span></div>
+                        <div style="display:flex;justify-content:space-between;padding:10px 0;"><span>مراقب الخريطة • نادر</span><span style="color:var(--gold);">دورية</span></div>
+                    </div>
+                </section>
+
+                <section id="tab-map" class="tab-view" style="display:none;">
+                    <div class="win-head"><strong>خريطة Vice City — اختر الحارة</strong><button class="close-x" onclick="switchTab('gang')">✕</button></div>
+                    <div class="map-box" id="mapBox" style="margin-top:12px;"></div>
+                    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                        <div><div id="selectedZoneTitle" style="font-weight:800;font-size:17px;">اختر منطقة</div><div id="selectedZoneOwner" style="font-size:13px;color:var(--muted);">—</div></div>
+                        <div style="display:flex;gap:10px;">
+                            <button class="btn-primary" onclick="switchTab('spray')">روح للرش 🎨</button>
+                            <button class="btn-warn" onclick="simulateEnemyRaid()">محاكاة هجوم خصم</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tab-spray" class="tab-view" style="display:none;">
+                    <div class="win-head"><strong>بخ شعار عصابتك على الجدار</strong><button class="close-x" onclick="switchTab('gang')">✕</button></div>
+                    <div class="spray-wall" style="margin-top:12px;">
+                        <div class="spray-pct" id="sprayPct">جاري الرش: 0%</div>
+                        <div class="tag-logo" id="tagLogo">VC</div>
+                        <div id="sprayTargetText" style="font-size:15px;color:var(--muted);">المنطقة المحددة: حارة الميناء</div>
+                    </div>
+                    <div style="display:flex;gap:12px;margin-top:12px;">
+                        <button class="btn-primary" style="flex:1;" onclick="startSpray()">بدء الرش حتى السيطرة</button>
+                        <button class="tile-btn" onclick="resetSpray()">إعادة</button>
+                    </div>
+                </section>
+
+                <section id="tab-alerts" class="tab-view" style="display:none;">
+                    <div class="win-head"><strong>تنبيهات السيطرة</strong><button class="close-x" onclick="switchTab('gang')">✕</button></div>
+                    <div id="alertsList" style="display:flex;flex-direction:column;gap:12px;margin-top:12px;"></div>
+                </section>
+            </main>
+        </div>
+
+        <div class="ps-hint">
+            <span><strong>D-Pad / أسهم:</strong> تنقل</span>
+            <span><strong>X / Enter:</strong> اختيار</span>
+            <span><strong>△:</strong> قفل اللابتوب</span>
+            <span><strong>R2:</strong> بدء الرش</span>
+        </div>
+    </div>
+</div>
+<script>
+    const KEY = 'vc_gang_laptop_ps_v1';
+    const defaultData = {
+        gangName: 'عصابة الفجر',
+        members: 12,
+        selectedId: 'harbor',
+        spray: 0,
+        zones: [
+            { id: 'harbor', name: 'حارة الميناء', owner: 'عصابة الفجر', color: '#8b5cf6', top: '18%', left: '12%' },
+            { id: 'downtown', name: 'وسط المدينة', owner: 'عصابة النسور', color: '#ef4444', top: '22%', left: '54%' },
+            { id: 'beach', name: 'ساحل الغروب', owner: 'عصابة الموج', color: '#38bdf8', top: '58%', left: '22%' },
+            { id: 'market', name: 'سوق الليل', owner: 'محايدة', color: '#64748b', top: '60%', left: '60%' }
+        ],
+        alerts: [{ id: 1, text: 'عصابة ثانية بدأت الرش في محيط وسط المدينة!', zoneId: 'downtown' }]
+    };
+    let db = JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(defaultData);
+    let sprayTimer = null;
+    let currentTab = 'gang';
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(window.__t); window.__t = setTimeout(() => el.style.display = 'none', 2500); }
+    function tickClock() { const d = new Date(); const t = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; document.getElementById('topClock').textContent = t; document.getElementById('lockClock').textContent = t; }
+    function focusFirst() { setTimeout(() => { const root = document.getElementById('desktop').classList.contains('active') ? document.getElementById('tab-' + currentTab) : document.getElementById('lockScreen'); const btn = root.querySelector('button'); if (btn) btn.focus(); }, 40); }
+    function lockLaptop() { document.getElementById('desktop').classList.remove('active'); document.getElementById('lockScreen').style.display = 'flex'; focusFirst(); }
+    function openDesktop(tab) { document.getElementById('lockScreen').style.display = 'none'; document.getElementById('desktop').classList.add('active'); switchTab(tab); }
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.tab-view').forEach(v => v.style.display = v.id === 'tab-' + tab ? 'block' : 'none');
+        render(); focusFirst();
+    }
+    function selectZone(id) { db.selectedId = id; db.spray = 0; save(); render(); }
+    function startSpray() {
+        if (sprayTimer) return;
+        const zone = db.zones.find(z => z.id === db.selectedId) || db.zones[0];
+        toast('جاري رش شعار ' + db.gangName + '...');
+        sprayTimer = setInterval(() => {
+            db.spray = Math.min(100, db.spray + 10);
+            if (db.spray >= 100) {
+                clearInterval(sprayTimer); sprayTimer = null;
+                zone.owner = db.gangName; zone.color = '#8b5cf6';
+                toast('حارتك تحت سيطرتكم: ' + zone.name);
+            }
+            save(); render();
+        }, 220);
+    }
+    function resetSpray() { clearInterval(sprayTimer); sprayTimer = null; db.spray = 0; save(); render(); }
+    function simulateEnemyRaid() {
+        const target = db.zones.find(z => z.owner === db.gangName) || db.zones[0];
+        db.alerts.unshift({ id: Date.now(), text: `تنبيه: عصابة معادية تحاول رش ${target.name}!`, zoneId: target.id });
+        save(); render(); toast('وصلكم تنبيه هجوم على ' + target.name);
+    }
+    function render() {
+        const zone = db.zones.find(z => z.id === db.selectedId) || db.zones[0];
+        document.getElementById('gangLabel').textContent = db.gangName;
+        document.getElementById('memberCount').textContent = db.members;
+        document.getElementById('ownedCount').textContent = db.zones.filter(z => z.owner === db.gangName).length;
+        document.getElementById('alertCount').textContent = db.alerts.length;
+        document.getElementById('activeAlertNum').textContent = db.alerts.length;
+        document.getElementById('mapBox').innerHTML = db.zones.map(z => `<button type="button" class="zone ${z.id === zone.id ? 'selected' : ''}" style="top:${z.top};left:${z.left};background:${z.color}33;border-color:${z.color};" onclick="selectZone('${z.id}')"><div style="font-weight:800;font-size:15px;">${z.name}</div><div style="font-size:12px;color:#e2e8f0;">${z.owner}</div></button>`).join('');
+        document.getElementById('selectedZoneTitle').textContent = zone.name;
+        document.getElementById('selectedZoneOwner').textContent = 'المسيطر الحالي: ' + zone.owner;
+        document.getElementById('sprayTargetText').textContent = 'المنطقة المحددة: ' + zone.name;
+        document.getElementById('sprayPct').textContent = `جاري الرش: ${db.spray}%`;
+        document.getElementById('tagLogo').classList.toggle('done', db.spray >= 100);
+        document.getElementById('alertsList').innerHTML = db.alerts.length ? db.alerts.map(a => `<div class="alert-item"><span>${a.text}</span><button class="btn-primary" onclick="selectZone('${a.zoneId}');switchTab('map');">فتح الموقع</button></div>`).join('') : '<div class="card" style="color:var(--muted);">لا توجد تنبيهات حالياً.</div>';
+    }
+    // دعم يد تحكم السوني (Gamepad API) + مثلث للقفل + R2 للرش
+    let lastPad = { up:0, down:0, left:0, right:0, x:0, tri:0, r2:0 };
+    function pollGamepad() {
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const gp = pads && pads[0];
+        if (gp) {
+            const focusables = [...document.querySelectorAll('button:not([disabled])')].filter(el => el.offsetParent !== null);
+            const idx = Math.max(0, focusables.indexOf(document.activeElement));
+            const press = (key, active, fn) => { if (active && !lastPad[key]) fn(); lastPad[key] = active ? 1 : 0; };
+            press('up', gp.buttons[12]?.pressed || gp.axes[1] < -0.6, () => focusables[(idx - 1 + focusables.length) % focusables.length]?.focus());
+            press('down', gp.buttons[13]?.pressed || gp.axes[1] > 0.6, () => focusables[(idx + 1) % focusables.length]?.focus());
+            press('left', gp.buttons[14]?.pressed || gp.axes[0] < -0.6, () => focusables[(idx + 1) % focusables.length]?.focus());
+            press('right', gp.buttons[15]?.pressed || gp.axes[0] > 0.6, () => focusables[(idx - 1 + focusables.length) % focusables.length]?.focus());
+            press('x', gp.buttons[0]?.pressed, () => document.activeElement?.click());
+            press('tri', gp.buttons[3]?.pressed, () => lockLaptop());
+            press('r2', gp.buttons[7]?.pressed, () => { if (currentTab === 'spray') startSpray(); });
+        }
+        requestAnimationFrame(pollGamepad);
+    }
+    tickClock(); setInterval(tickClock, 15000); render(); pollGamepad();
+</script>
+</body>
+</html>
