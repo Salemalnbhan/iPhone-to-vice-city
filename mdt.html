@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آيباد الشرطة | MDT</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --card: #131f35;
+      --border: #1e2d4a;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #10b981;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0; background: radial-gradient(circle at top, #0f1a33 0%, #050811 70%);
+      color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 14px;
+    }
+    .ipad {
+      width: 100%; max-width: 1180px; height: 92vh; min-height: 660px;
+      background: var(--bg); border: 10px solid #1a2234; border-radius: 28px;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.75); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .topbar {
+      background: #0b1222; border-bottom: 1px solid var(--border); padding: 10px 18px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted);
+    }
+    .topbar strong { color: #fff; }
+    .layout { flex: 1; display: grid; grid-template-columns: 225px 1fr; overflow: hidden; }
+    .sidebar {
+      background: #0a1020; border-left: 1px solid var(--border); padding: 14px;
+      display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
+    }
+    .brand { padding: 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .brand h2 { margin: 0; font-size: 17px; color: #fff; }
+    .brand span { font-size: 12px; color: var(--accent); }
+    .nav-btn {
+      width: 100%; text-align: right; background: transparent; color: var(--muted);
+      border: 1px solid transparent; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      font-size: 14px; transition: 0.15s; display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-btn:hover { background: #131e36; color: #fff; }
+    .nav-btn.active { background: var(--accent-soft); color: #fff; border-color: rgba(59,130,246,0.4); }
+    .badge { background: #1e293b; color: #cbd5e1; font-size: 11px; padding: 2px 7px; border-radius: 99px; }
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .main { padding: 18px; overflow-y: auto; background: var(--bg); }
+    .page { display: none; }
+    .page.active { display: block; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .header-row h3 { margin: 0; font-size: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat .label { color: var(--muted); font-size: 12px; }
+    .stat .val { font-size: 24px; font-weight: 700; margin-top: 4px; color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    input, select {
+      width: 100%; background: #0a1222; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 11px; border-radius: 9px; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: 9px;
+      cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-ghost { background: #1e293b; color: #e2e8f0; }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .pill.ok { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .pill.warn { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .pill.danger { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    .pill.info { background: rgba(59,130,246,0.18); color: #93c5fd; }
+    .empty { text-align: center; color: var(--muted); padding: 26px 12px; font-size: 13px; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; border-left: none; border-bottom: 1px solid var(--border); }
+      .brand, .sidebar-footer { display: none; }
+      .nav-btn { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ipad">
+    <div class="topbar">
+      <div><strong>نظام الشرطة الميداني MDT</strong> | متصل</div>
+      <div id="clock">--:--:--</div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <h2>آيباد الشرطة</h2>
+          <span>قاعدة بيانات فارغة</span>
+        </div>
+        <button class="nav-btn active" onclick="showPage('dash', this)">لوحة القيادة</button>
+        <button class="nav-btn" onclick="showPage('citizens', this)">المواطنين <span class="badge" id="b-citizens">0</span></button>
+        <button class="nav-btn" onclick="showPage('officers', this)">العسكر والأكواد <span class="badge" id="b-officers">0</span></button>
+        <button class="nav-btn" onclick="showPage('charges', this)">التهم والسجل <span class="badge" id="b-charges">0</span></button>
+
+        <div class="sidebar-footer">
+          <button class="btn btn-danger btn-sm" onclick="resetAll()">مسح الكل</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="dash" class="page active">
+          <div class="header-row"><h3>لوحة القيادة</h3></div>
+          <div class="stats">
+            <div class="stat"><div class="label">إجمالي المواطنين</div><div class="val" id="s-citizens">0</div></div>
+            <div class="stat"><div class="label">العسكر بالخدمة</div><div class="val" id="s-officers">0</div></div>
+            <div class="stat"><div class="label">التهم المسجلة</div><div class="val" id="s-charges">0</div></div>
+            <div class="stat"><div class="label">إجمالي الغرامات ($)</div><div class="val" id="s-fines">$0</div></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0">آخر التهم</h4>
+            <div id="dash-charges" class="empty">لا توجد تهم مسجلة بعد</div>
+          </div>
+        </section>
+
+        <section id="citizens" class="page">
+          <div class="header-row">
+            <h3>سجل المواطنين (بالرقم المدني)</h3>
+            <input id="search-citizen" placeholder="بحث بالاسم أو الرقم المدني..." oninput="renderCitizens()" style="max-width:260px" />
+          </div>
+          <div class="card">
+            <div class="form-grid">
+              <input id="c-id" placeholder="الرقم المدني (إجباري وفريد)" />
+              <input id="c-name" placeholder="الاسم الكامل" />
+              <input id="c-phone" placeholder="رقم الهاتف" />
+              <select id="c-status">
+                <option value="سليم">سليم</option>
+                <option value="مطلوب">مطلوب</option>
+                <option value="تحت المراقبة">تحت المراقبة</option>
+              </select>
+            </div>
+            <button class="btn" onclick="addCitizen()">تسجيل مواطن</button>
+          </div>
+          <div class="card">
+            <table>
+              <thead>
+                <tr><th>الرقم المدني</th><th>الاسم</th><th>الهاتف</th><th>الحالة</th><th>التهم</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="citizens-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="officers" class="page">
+          <div class="header-row"><h3>العسكر والأكواد</h3></div>
+          <div class="card">
+            <div class="form-grid">
+              <input id="o-code" placeholder="كود العسكري (مثال: 101)" />
+              <input id="o-name" placeholder="اسم العسكري" />
+              <select id="o-rank">
+                <option>جندي</option>
+                <option>جندي أول</option>
+                <option>عريف</option>
+                <option>وكيل رقيب</option>
+                <option>رقيب</option>
+                <option>رقيب أول</option>
+                <option>ملازم</option>
+                <option>ملازم أول</option>
+                <option>نقيب</option>
+                <option>رائد</option>
+                <option>مقدم</option>
+                <option>عقيد</option>
+                <option>عميد</option>
+                <option>لواء</option>
+                <option>فريق</option>
+                <option>فريق أول</option>
+                <option>مارشال</option>
+              </select>
+              <select id="o-status">
+                <option value="10-8">10-8 متاح</option>
+                <option value="10-6">10-6 مشغول</option>
+                <option value="10-80">10-80 مطاردة</option>
+                <option value="10-7">10-7 خارج الخدمة</option>
+              </select>
+            </div>
+            <button class="btn" onclick="addOfficer()">إضافة عسكري</button>
+          </div>
+          <div class="card">
+            <table>
+              <thead>
+                <tr><th>الكود</th><th>الاسم</th><th>الرتبة</th><th>الحالة</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="officers-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="charges" class="page">
+          <div class="header-row"><h3>إضافة تهمة وربطها بكود العسكري</h3></div>
+          <div class="card">
+            <div class="form-grid">
+              <select id="ch-citizen"></select>
+              <select id="ch-officer"></select>
+              <input id="ch-title" placeholder="نوع التهمة (مثال: سرقة / سرعة)" />
+              <input id="ch-fine" type="number" placeholder="الغرامة ($)" />
+              <input id="ch-jail" type="number" placeholder="السجن (دقائق)" />
+            </div>
+            <button class="btn" onclick="addCharge()">تسجيل التهمة</button>
+          </div>
+          <div class="card">
+            <table>
+              <thead>
+                <tr><th>الرقم المدني / المواطن</th><th>التهمة</th><th>كود العسكري</th><th>الغرامة</th><th>السجن</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="charges-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "police_mdt_marshal_v1";
+    const defaultData = () => ({ citizens: [], officers: [], charges: [] });
+    let db = JSON.parse(localStorage.getItem(KEY)) || defaultData();
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(db));
+      renderAll();
+    }
+
+    function showPage(id, btn) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function updateClock() {
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString("ar-KW");
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    function addCitizen() {
+      const civilId = document.getElementById("c-id").value.trim();
+      const name = document.getElementById("c-name").value.trim();
+      const phone = document.getElementById("c-phone").value.trim();
+      const status = document.getElementById("c-status").value;
+      if (!civilId || !name) return alert("يرجى إدخال الرقم المدني والاسم.");
+      if (db.citizens.some(c => c.civilId === civilId)) return alert("هذا الرقم المدني مسجل مسبقاً!");
+      db.citizens.push({ civilId, name, phone, status });
+      document.getElementById("c-id").value = "";
+      document.getElementById("c-name").value = "";
+      document.getElementById("c-phone").value = "";
+      save();
+    }
+
+    function delCitizen(civilId) {
+      if (!confirm("حذف المواطن وجميع تهمه؟")) return;
+      db.citizens = db.citizens.filter(c => c.civilId !== civilId);
+      db.charges = db.charges.filter(ch => ch.civilId !== civilId);
+      save();
+    }
+
+    function addOfficer() {
+      const code = document.getElementById("o-code").value.trim();
+      const name = document.getElementById("o-name").value.trim();
+      const rank = document.getElementById("o-rank").value;
+      const status = document.getElementById("o-status").value;
+      if (!code || !name) return alert("يرجى إدخال كود واسم العسكري.");
+      if (db.officers.some(o => o.code === code)) return alert("هذا الكود موجود مسبقاً!");
+      db.officers.push({ code, name, rank, status });
+      document.getElementById("o-code").value = "";
+      document.getElementById("o-name").value = "";
+      save();
+    }
+
+    function changeOfficerStatus(code, status) {
+      const o = db.officers.find(x => x.code === code);
+      if (o) { o.status = status; save(); }
+    }
+
+    function delOfficer(code) {
+      db.officers = db.officers.filter(o => o.code !== code);
+      save();
+    }
+
+    function addCharge() {
+      const civilId = document.getElementById("ch-citizen").value;
+      const officerCode = document.getElementById("ch-officer").value;
+      const title = document.getElementById("ch-title").value.trim();
+      const fine = Number(document.getElementById("ch-fine").value) || 0;
+      const jail = Number(document.getElementById("ch-jail").value) || 0;
+      if (!civilId || !officerCode || !title) return alert("اختر المواطن والعسكري وأدخل نوع التهمة.");
+      db.charges.unshift({ id: Date.now(), civilId, officerCode, title, fine, jail });
+      document.getElementById("ch-title").value = "";
+      document.getElementById("ch-fine").value = "";
+      document.getElementById("ch-jail").value = "";
+      save();
+    }
+
+    function delCharge(id) {
+      db.charges = db.charges.filter(c => c.id !== id);
+      save();
+    }
+
+    function fillSelects() {
+      const citOpts = db.citizens.length
+        ? db.citizens.map(c => `<option value="${c.civilId}">${c.civilId} - ${c.name}</option>`).join("")
+        : `<option value="">لا يوجد مواطنين</option>`;
+      const offOpts = db.officers.length
+        ? db.officers.map(o => `<option value="${o.code}">كود ${o.code} - ${o.name}</option>`).join("")
+        : `<option value="">لا يوجد عسكر</option>`;
+      document.getElementById("ch-citizen").innerHTML = citOpts;
+      document.getElementById("ch-officer").innerHTML = offOpts;
+    }
+
+    function renderCitizens() {
+      const q = document.getElementById("search-citizen").value.trim().toLowerCase();
+      const list = db.citizens.filter(c => c.civilId.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
+      const tb = document.getElementById("citizens-body");
+      if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">لا توجد سجلات</td></tr>`; return; }
+      tb.innerHTML = list.map(c => {
+        const count = db.charges.filter(ch => ch.civilId === c.civilId).length;
+        const cls = c.status === "مطلوب" ? "danger" : c.status === "تحت المراقبة" ? "warn" : "ok";
+        return `<tr>
+          <td><strong>${c.civilId}</strong></td>
+          <td>${c.name}</td>
+          <td>${c.phone || "-"}</td>
+          <td><span class="pill ${cls}">${c.status}</span></td>
+          <td>${count}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="delCitizen('${c.civilId}')">حذف</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      fillSelects();
+      renderCitizens();
+
+      document.getElementById("b-citizens").textContent = db.citizens.length;
+      document.getElementById("b-officers").textContent = db.officers.length;
+      document.getElementById("b-charges").textContent = db.charges.length;
+
+      document.getElementById("s-citizens").textContent = db.citizens.length;
+      document.getElementById("s-officers").textContent = db.officers.filter(o => o.status !== "10-7").length;
+      document.getElementById("s-charges").textContent = db.charges.length;
+      document.getElementById("s-fines").textContent = "$" + db.charges.reduce((a, b) => a + b.fine, 0).toLocaleString();
+
+      document.getElementById("officers-body").innerHTML = db.officers.length ? db.officers.map(o => `
+        <tr>
+          <td><span class="pill info">${o.code}</span></td>
+          <td>${o.name}</td>
+          <td>${o.rank}</td>
+          <td>
+            <select onchange="changeOfficerStatus('${o.code}', this.value)" style="max-width:130px">
+              ${["10-8","10-6","10-80","10-7"].map(s => `<option ${o.status===s?"selected":""} value="${s}">${s}</option>`).join("")}
+            </select>
+          </td>
+          <td><button class="btn btn-danger btn-sm" onclick="delOfficer('${o.code}')">حذف</button></td>
+        </tr>`).join("") : `<tr><td colspan="5" class="empty">لا يوجد عسكر مسجلين</td></tr>`;
+
+      document.getElementById("charges-body").innerHTML = db.charges.length ? db.charges.map(ch => {
+        const c = db.citizens.find(x => x.civilId === ch.civilId);
+        return `<tr>
+          <td>${ch.civilId} - ${c ? c.name : ""}</td>
+          <td>${ch.title}</td>
+          <td><span class="pill info">كود ${ch.officerCode}</span></td>
+          <td>$${ch.fine}</td>
+          <td>${ch.jail} د</td>
+          <td><button class="btn btn-danger btn-sm" onclick="delCharge(${ch.id})">حذف</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" class="empty">لا توجد تهم مسجلة</td></tr>`;
+
+      document.getElementById("dash-charges").innerHTML = db.charges.slice(0, 5).length
+        ? db.charges.slice(0, 5).map(ch => `<div style="padding:6px 0;border-bottom:1px solid var(--border)">${ch.title} — مدني ${ch.civilId} — كود ${ch.officerCode}</div>`).join("")
+        : "لا توجد تهم مسجلة بعد";
+    }
+
+    function resetAll() {
+      if (!confirm("هل تريد مسح جميع البيانات وتصفير الآيباد؟")) return;
+      db = defaultData();
+      save();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
