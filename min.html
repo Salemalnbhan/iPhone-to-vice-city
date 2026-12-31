@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جهاز MDT للاستخبارات العامة</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: #0e1624;
+      --panel-2: #131e30;
+      --border: #1e2f4a;
+      --accent: #00d4aa;
+      --accent-dim: rgba(0, 212, 170, 0.14);
+      --danger: #ff4d5a;
+      --warn: #ffb020;
+      --blue: #3b82f6;
+      --text: #e6eef8;
+      --muted: #8aa0bc;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* الشريط العلوي */
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge-logo {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-left: 5px;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* التبويبات */
+    nav {
+      background: #0a101b;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    nav button:hover { color: var(--text); }
+    nav button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    main { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* البطاقات */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stat-num { font-size: 28px; font-weight: bold; color: var(--accent); margin-top: 6px; }
+    .stat-label { font-size: 13px; color: var(--muted); }
+
+    /* النماذج */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #090f1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 75px; resize: vertical; margin-bottom: 10px; }
+
+    .btn {
+      background: var(--accent);
+      color: #041310;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-danger {
+      background: rgba(255, 77, 90, 0.16);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-sm {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* الجداول */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0 10px;
+    }
+    .toolbar-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toolbar input, .toolbar select { max-width: 240px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 650px;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); background: var(--panel-2); font-weight: 600; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .tag-high { background: rgba(255, 77, 90, 0.18); color: var(--danger); border: 1px solid rgba(255, 77, 90, 0.4); }
+    .tag-med { background: rgba(255, 176, 32, 0.18); color: var(--warn); border: 1px solid rgba(255, 176, 32, 0.4); }
+    .tag-low { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(0, 212, 170, 0.4); }
+    .tag-blue { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+
+    .actions { display: flex; gap: 6px; align-items: center; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.25s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    h2 { margin: 0 0 12px; font-size: 16px; color: var(--accent); }
+    .empty { text-align: center; color: var(--muted); padding: 20px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="badge-logo">MDT</div>
+    <div>
+      <h1>جهاز MDT للاستخبارات العامة</h1>
+      <span>النظام العملياتي السري وشؤون العساكر — الحفظ التلقائي مفعّل</span>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div><span class="dot"></span>متصل بالشبكة</div>
+    <div id="clock">00:00:00</div>
+    <button class="btn-ghost" onclick="resetAll()">تصفير البيانات</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('dashboard', this)">لوحة التحكم</button>
+  <button onclick="switchTab('officers', this)">العساكر والرتب</button>
+  <button onclick="switchTab('subjects', this)">الأشخاص والمطلوبين</button>
+  <button onclick="switchTab('reports', this)">التقارير السرية</button>
+  <button onclick="switchTab('cases', this)">القضايا والعمليات</button>
+</nav>
+
+<main>
+  <!-- لوحة التحكم -->
+  <section id="dashboard" class="tab-section active">
+    <div class="stats">
+      <div class="card">
+        <div class="stat-label">إجمالي العساكر</div>
+        <div class="stat-num" id="stat-officers" style="color: #60a5fa;">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">على رأس العمل</div>
+        <div class="stat-num" id="stat-onduty">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">الأشخاص المسجلين</div>
+        <div class="stat-num" id="stat-subjects">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">المطلوبون (خطر عالي)</div>
+        <div class="stat-num" id="stat-wanted" style="color: var(--danger);">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">التقارير السرية</div>
+        <div class="stat-num" id="stat-reports" style="color: var(--warn);">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">القضايا النشطة</div>
+        <div class="stat-num" id="stat-cases">0</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>آخر التقارير المضافة</h2>
+        <div id="recent-reports" class="empty">لا توجد تقارير حالياً</div>
+      </div>
+      <div class="card">
+        <h2>العساكر على رأس العمل</h2>
+        <div id="active-officers" class="empty">لا يوجد عساكر على رأس العمل حالياً</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- العساكر والرتب -->
+  <section id="officers" class="tab-section">
+    <div class="card">
+      <h2>إضافة عسكري جديد</h2>
+      <div class="form-grid">
+        <input id="off-name" placeholder="اسم العسكري" />
+        <input id="off-code" placeholder="الكود العسكري (مثال: G-101)" />
+        <select id="off-rank">
+          <option value="جندي">جندي</option>
+          <option value="جندي أول">جندي أول</option>
+          <option value="عريف">عريف</option>
+          <option value="وكيل رقيب">وكيل رقيب</option>
+          <option value="رقيب">رقيب</option>
+          <option value="رقيب أول">رقيب أول</option>
+          <option value="رئيس رقباء">رئيس رقباء</option>
+          <option value="ملازم">ملازم</option>
+          <option value="ملازم أول">ملازم أول</option>
+          <option value="نقيب">نقيب</option>
+          <option value="رائد">رائد</option>
+          <option value="مقدم">مقدم</option>
+          <option value="عقيد">عقيد</option>
+          <option value="عميد">عميد</option>
+          <option value="لواء">لواء</option>
+        </select>
+        <input id="off-unit" placeholder="القسم / الوحدة (مثال: الميدان)" />
+        <select id="off-status">
+          <option value="على رأس العمل">على رأس العمل</option>
+          <option value="خارج الخدمة">خارج الخدمة</option>
+          <option value="إجازة">إجازة</option>
+        </select>
+      </div>
+      <button class="btn" onclick="addOfficer()">حفظ العسكري</button>
+    </div>
+
+    <div class="toolbar">
+      <h2 style="margin:0;">قائمة العساكر والرتب</h2>
+      <div class="toolbar-inputs">
+        <input id="search-officers" placeholder="بحث بالاسم أو الكود أو الرتبة..." oninput="renderOfficers()" />
+        <select id="filter-officer-status" onchange="renderOfficers()">
+          <option value="">كل الحالات</option>
+          <option value="على رأس العمل">على رأس العمل</option>
+          <option value="خارج الخدمة">خارج الخدمة</option>
+          <option value="إجازة">إجازة</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>الاسم</th>
+            <th>الرتبة</th>
+            <th>القسم / الوحدة</th>
+            <th>الحالة</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="officers-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- الأشخاص والمطلوبين -->
+  <section id="subjects" class="tab-section">
+    <div class="card">
+      <h2>إضافة شخص / مطلوب جديد</h2>
+      <div class="form-grid">
+        <input id="sub-name" placeholder="الاسم الكامل" />
+        <input id="sub-id" placeholder="رقم الهوية / الكود" />
+        <select id="sub-status">
+          <option value="مطلوب">مطلوب</option>
+          <option value="تحت المراقبة">تحت المراقبة</option>
+          <option value="مشتبه به">مشتبه به</option>
+          <option value="مقبوض عليه">مقبوض عليه</option>
+        </select>
+        <input id="sub-note" placeholder="التهمة أو ملاحظات" />
+      </div>
+      <button class="btn" onclick="addSubject()">حفظ في السجل</button>
+    </div>
+
+    <div class="toolbar">
+      <h2 style="margin:0;">سجل الأشخاص</h2>
+      <input id="search-subjects" placeholder="بحث بالاسم أو الرقم..." oninput="renderSubjects()" />
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>رقم الهوية</th>
+            <th>الحالة</th>
+            <th>الملاحظات</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="subjects-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- التقارير السرية -->
+  <section id="reports" class="tab-section">
+    <div class="card">
+      <h2>تسجيل تقرير سري</h2>
+      <div class="form-grid">
+        <input id="rep-title" placeholder="عنوان التقرير" />
+        <input id="rep-agent" placeholder="اسم العميل / الضابط" />
+        <select id="rep-level">
+          <option value="سري للغاية">سري للغاية</option>
+          <option value="سري">سري</option>
+          <option value="عادي">عادي</option>
+        </select>
+      </div>
+      <textarea id="rep-body" placeholder="تفاصيل التقرير..."></textarea>
+      <button class="btn" onclick="addReport()">إرسال وحفظ التقرير</button>
+    </div>
+
+    <div class="toolbar">
+      <h2 style="margin:0;">أرشيف التقارير</h2>
+      <input id="search-reports" placeholder="بحث في التقارير..." oninput="renderReports()" />
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العنوان</th>
+            <th>العميل</th>
+            <th>السرية</th>
+            <th>التفاصيل</th>
+            <th>التاريخ</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="reports-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- القضايا والعمليات -->
+  <section id="cases" class="tab-section">
+    <div class="card">
+      <h2>فتح قضية / عملية جديدة</h2>
+      <div class="form-grid">
+        <input id="case-code" placeholder="رمز القضية (مثال: INT-104)" />
+        <input id="case-title" placeholder="اسم القضية أو العملية" />
+        <select id="case-status">
+          <option value="نشطة">نشطة</option>
+          <option value="قيد التحقيق">قيد التحقيق</option>
+          <option value="مغلقة">مغلقة</option>
+        </select>
+      </div>
+      <button class="btn" onclick="addCase()">حفظ القضية</button>
+    </div>
+
+    <div class="toolbar">
+      <h2 style="margin:0;">قائمة القضايا</h2>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز</th>
+            <th>اسم القضية</th>
+            <th>الحالة</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="cases-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast">تم الحفظ تلقائياً</div>
+
+<script>
+  const STORAGE_KEY = 'gi_mdt_data_v2';
+
+  const RANKS = [
+    'جندي', 'جندي أول', 'عريف', 'وكيل رقيب', 'رقيب', 'رقيب أول', 'رئيس رقباء',
+    'ملازم', 'ملازم أول', 'نقيب', 'رائد', 'مقدم', 'عقيد', 'عميد', 'لواء'
+  ];
+
+  const defaultData = {
+    officers: [],
+    subjects: [],
+    reports: [],
+    cases: []
+  };
+
+  let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || structuredClone(defaultData);
+  if (!Array.isArray(db.officers)) db.officers = [];
+
+  function saveDB(msg = 'تم الحفظ تلقائياً') {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    updateStats();
+    showToast(msg);
+  }
+
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function tagClass(val) {
+    if (val === 'مطلوب' || val === 'سري للغاية' || val === 'نشطة' || val === 'خارج الخدمة') return 'tag-high';
+    if (val === 'تحت المراقبة' || val === 'سري' || val === 'قيد التحقيق' || val === 'إجازة') return 'tag-med';
+    return 'tag-low';
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+
+  // العساكر والرتب (بدون نقاط)
+  function addOfficer() {
+    const name = document.getElementById('off-name').value.trim();
+    if (!name) return showToast('أدخل اسم العسكري أولاً');
+    db.officers.unshift({
+      id: Date.now(),
+      name,
+      code: document.getElementById('off-code').value.trim() || 'G-' + Math.floor(Math.random() * 900 + 100),
+      rank: document.getElementById('off-rank').value,
+      unit: document.getElementById('off-unit').value.trim() || 'العمليات',
+      status: document.getElementById('off-status').value
+    });
+    document.getElementById('off-name').value = '';
+    document.getElementById('off-code').value = '';
+    document.getElementById('off-unit').value = '';
+    saveDB('تم حفظ العسكري في القائمة');
+    renderOfficers();
+  }
+
+  function promoteOfficer(id) {
+    const off = db.officers.find(x => x.id === id);
+    if (!off) return;
+    const idx = RANKS.indexOf(off.rank);
+    if (idx === -1 || idx >= RANKS.length - 1) return showToast('العسكري في أعلى رتبة');
+    off.rank = RANKS[idx + 1];
+    saveDB('تمت الترقية إلى ' + off.rank);
+    renderOfficers();
+  }
+
+  function cycleOfficerStatus(id) {
+    const off = db.officers.find(x => x.id === id);
+    if (!off) return;
+    const states = ['على رأس العمل', 'خارج الخدمة', 'إجازة'];
+    const next = states[(states.indexOf(off.status) + 1) % states.length];
+    off.status = next;
+    saveDB('تم تحديث الحالة إلى: ' + next);
+    renderOfficers();
+  }
+
+  function deleteOfficer(id) {
+    db.officers = db.officers.filter(x => x.id !== id);
+    saveDB('تم حذف العسكري');
+    renderOfficers();
+  }
+
+  function renderOfficers() {
+    const q = (document.getElementById('search-officers').value || '').toLowerCase();
+    const statusFilter = document.getElementById('filter-officer-status').value;
+    const list = db.officers.filter(x => {
+      const matchQ = x.name.toLowerCase().includes(q) || x.code.toLowerCase().includes(q) || x.rank.toLowerCase().includes(q) || x.unit.toLowerCase().includes(q);
+      const matchS = !statusFilter || x.status === statusFilter;
+      return matchQ && matchS;
+    });
+    const tbody = document.getElementById('officers-tbody');
+    tbody.innerHTML = list.length ? list.map(x => `
+      <tr>
+        <td><strong>${esc(x.code)}</strong></td>
+        <td>${esc(x.name)}</td>
+        <td><span class="tag tag-blue">${esc(x.rank)}</span></td>
+        <td>${esc(x.unit)}</td>
+        <td><span class="tag ${tagClass(x.status)}" style="cursor:pointer;" onclick="cycleOfficerStatus(${x.id})" title="اضغط لتغيير الحالة">${esc(x.status)}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn-sm" onclick="promoteOfficer(${x.id})">ترقية</button>
+            <button class="btn-danger" onclick="deleteOfficer(${x.id})">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `).join('') : `<tr><td colspan="6" class="empty">لا يوجد عساكر مسجلين</td></tr>`;
+  }
+
+  // الأشخاص
+  function addSubject() {
+    const name = document.getElementById('sub-name').value.trim();
+    if (!name) return showToast('أدخل اسم الشخص أولاً');
+    db.subjects.unshift({
+      id: Date.now(),
+      name,
+      code: document.getElementById('sub-id').value.trim() || '-',
+      status: document.getElementById('sub-status').value,
+      note: document.getElementById('sub-note').value.trim() || '-'
+    });
+    document.getElementById('sub-name').value = '';
+    document.getElementById('sub-id').value = '';
+    document.getElementById('sub-note').value = '';
+    saveDB('تم حفظ الشخص في السجل');
+    renderSubjects();
+  }
+
+  function deleteSubject(id) {
+    db.subjects = db.subjects.filter(x => x.id !== id);
+    saveDB('تم حذف السجل');
+    renderSubjects();
+  }
+
+  function renderSubjects() {
+    const q = (document.getElementById('search-subjects').value || '').toLowerCase();
+    const list = db.subjects.filter(x =>
+      x.name.toLowerCase().includes(q) || x.code.toLowerCase().includes(q)
+    );
+    const tbody = document.getElementById('subjects-tbody');
+    tbody.innerHTML = list.length ? list.map(x => `
+      <tr>
+        <td><strong>${esc(x.name)}</strong></td>
+        <td>${esc(x.code)}</td>
+        <td><span class="tag ${tagClass(x.status)}">${esc(x.status)}</span></td>
+        <td>${esc(x.note)}</td>
+        <td><button class="btn-danger" onclick="deleteSubject(${x.id})">حذف</button></td>
+      </tr>
+    `).join('') : `<tr><td colspan="5" class="empty">لا توجد سجلات</td></tr>`;
+  }
+
+  // التقارير
+  function addReport() {
+    const title = document.getElementById('rep-title').value.trim();
+    if (!title) return showToast('أدخل عنوان التقرير أولاً');
+    db.reports.unshift({
+      id: Date.now(),
+      title,
+      agent: document.getElementById('rep-agent').value.trim() || 'غير محدد',
+      level: document.getElementById('rep-level').value,
+      body: document.getElementById('rep-body').value.trim() || '-',
+      date: new Date().toLocaleDateString('ar-KW')
+    });
+    document.getElementById('rep-title').value = '';
+    document.getElementById('rep-agent').value = '';
+    document.getElementById('rep-body').value = '';
+    saveDB('تم حفظ التقرير السري');
+    renderReports();
+  }
+
+  function deleteReport(id) {
+    db.reports = db.reports.filter(x => x.id !== id);
+    saveDB('تم حذف التقرير');
+    renderReports();
+  }
+
+  function renderReports() {
+    const q = (document.getElementById('search-reports').value || '').toLowerCase();
+    const list = db.reports.filter(x =>
+      x.title.toLowerCase().includes(q) || x.body.toLowerCase().includes(q) || x.agent.toLowerCase().includes(q)
+    );
+    const tbody = document.getElementById('reports-tbody');
+    tbody.innerHTML = list.length ? list.map(x => `
+      <tr>
+        <td><strong>${esc(x.title)}</strong></td>
+        <td>${esc(x.agent)}</td>
+        <td><span class="tag ${tagClass(x.level)}">${esc(x.level)}</span></td>
+        <td>${esc(x.body)}</td>
+        <td>${esc(x.date)}</td>
+        <td><button class="btn-danger" onclick="deleteReport(${x.id})">حذف</button></td>
+      </tr>
+    `).join('') : `<tr><td colspan="6" class="empty">لا توجد تقارير</td></tr>`;
+  }
+
+  // القضايا
+  function addCase() {
+    const title = document.getElementById('case-title').value.trim();
+    if (!title) return showToast('أدخل اسم القضية أولاً');
+    db.cases.unshift({
+      id: Date.now(),
+      code: document.getElementById('case-code').value.trim() || 'INT-' + Math.floor(Math.random()*900+100),
+      title,
+      status: document.getElementById('case-status').value
+    });
+    document.getElementById('case-code').value = '';
+    document.getElementById('case-title').value = '';
+    saveDB('تم حفظ القضية');
+    renderCases();
+  }
+
+  function deleteCase(id) {
+    db.cases = db.cases.filter(x => x.id !== id);
+    saveDB('تم حذف القضية');
+    renderCases();
+  }
+
+  function renderCases() {
+    const tbody = document.getElementById('cases-tbody');
+    tbody.innerHTML = db.cases.length ? db.cases.map(x => `
+      <tr>
+        <td><strong>${esc(x.code)}</strong></td>
+        <td>${esc(x.title)}</td>
+        <td><span class="tag ${tagClass(x.status)}">${esc(x.status)}</span></td>
+        <td><button class="btn-danger" onclick="deleteCase(${x.id})">حذف</button></td>
+      </tr>
+    `).join('') : `<tr><td colspan="4" class="empty">لا توجد قضايا</td></tr>`;
+  }
+
+  function updateStats() {
+    const onDuty = db.officers.filter(x => x.status === 'على رأس العمل');
+    document.getElementById('stat-officers').textContent = db.officers.length;
+    document.getElementById('stat-onduty').textContent = onDuty.length;
+    document.getElementById('stat-subjects').textContent = db.subjects.length;
+    document.getElementById('stat-wanted').textContent = db.subjects.filter(x => x.status === 'مطلوب').length;
+    document.getElementById('stat-reports').textContent = db.reports.length;
+    document.getElementById('stat-cases').textContent = db.cases.filter(x => x.status === 'نشطة').length;
+
+    const recent = document.getElementById('recent-reports');
+    recent.innerHTML = db.reports.length
+      ? db.reports.slice(0, 5).map(r => `
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);text-align:right;">
+            <span><strong>${esc(r.title)}</strong> — ${esc(r.agent)}</span>
+            <span class="tag ${tagClass(r.level)}">${esc(r.level)}</span>
+          </div>
+        `).join('')
+      : 'لا توجد تقارير حالياً';
+
+    const activeOff = document.getElementById('active-officers');
+    activeOff.innerHTML = onDuty.length
+      ? onDuty.slice(0, 6).map(o => `
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);text-align:right;">
+            <span><strong>${esc(o.code)}</strong> — ${esc(o.name)}</span>
+            <span class="tag tag-blue">${esc(o.rank)}</span>
+          </div>
+        `).join('')
+      : 'لا يوجد عساكر على رأس العمل حالياً';
+  }
+
+  function resetAll() {
+    if (!confirm('متأكد تبي تمسح كل البيانات المحفوظة؟')) return;
+    db = structuredClone(defaultData);
+    saveDB('تم تصفير جميع البيانات');
+    renderAll();
+  }
+
+  function renderAll() {
+    renderOfficers();
+    renderSubjects();
+    renderReports();
+    renderCases();
+    updateStats();
+  }
+
+  function updateClock() {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-GB');
+  }
+
+  setInterval(updateClock, 1000);
+  updateClock();
+  renderAll();
+</script>
+
+</body>
+</html>
