@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top Town Phone</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at top, #240046, #0a0014 70%); color: #fff; padding: 16px;
+    }
+    .phone {
+      width: 340px; height: 700px; border-radius: 42px; border: 8px solid #161622;
+      box-shadow: 0 0 35px rgba(255, 0, 153, 0.35), 0 0 70px rgba(0, 229, 255, 0.2);
+      position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #1a0033, #0f172a 60%, #2d0a31);
+      background-size: cover; background-position: center; display: flex; flex-direction: column;
+    }
+    .notch { width: 120px; height: 24px; background: #0d0d14; border-radius: 0 0 16px 16px; margin: 0 auto; z-index: 30; }
+    .screen { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .view { position: absolute; inset: 0; display: none; flex-direction: column; padding: 16px; overflow-y: auto; }
+    .view.active { display: flex; }
+
+    #welcomeView { align-items: center; justify-content: center; text-align: center; background: rgba(8, 0, 18, 0.72); backdrop-filter: blur(6px); }
+    .welcome-title {
+      font-size: 28px; font-weight: 800; background: linear-gradient(90deg, #ff2a85, #00e5ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; direction: ltr;
+    }
+    .welcome-sub { color: #cbd5e1; font-size: 13px; margin-bottom: 28px; direction: ltr; }
+
+    #lockView { align-items: center; justify-content: center; background: rgba(5, 0, 15, 0.78); backdrop-filter: blur(8px); }
+    .pin-dots { display: flex; gap: 12px; margin: 16px 0 22px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #00e5ff; transition: 0.2s; }
+    .pin-dot.filled { background: #ff2a85; border-color: #ff2a85; box-shadow: 0 0 10px #ff2a85; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 66px); gap: 12px; }
+    .key {
+      height: 66px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 20px; font-weight: bold; cursor: pointer;
+    }
+    .key:active { background: #ff2a85; transform: scale(0.94); }
+    .lock-msg { color: #ff6b81; font-size: 12px; height: 18px; margin-bottom: 8px; }
+
+    #homeView { padding-top: 24px; }
+    .status-time { text-align: center; font-size: 36px; font-weight: 700; text-shadow: 0 0 15px rgba(0,229,255,0.6); }
+    .status-sub { text-align: center; font-size: 12px; color: #e2e8f0; margin-bottom: 28px; direction: ltr; }
+    .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 8px; }
+    .app-btn { background: none; border: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .app-icon {
+      width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: bold; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .app-name { font-size: 12px; }
+    .ic-wa { background: linear-gradient(135deg, #25d366, #128c7e); }
+    .ic-bank { background: linear-gradient(135deg, #0052d4, #00c6ff); }
+    .ic-dark { background: linear-gradient(135deg, #111827, #6b21a8); border: 1px solid #a855f7; }
+    .ic-x { background: linear-gradient(135deg, #000, #27272a); border: 1px solid #52525b; }
+    .ic-tt { background: linear-gradient(135deg, #000, #ff0050, #00f2ea); }
+    .ic-set { background: linear-gradient(135deg, #475569, #1e293b); }
+
+    .app-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .back-btn { background: rgba(255,255,255,0.1); border: none; color: #00e5ff; padding: 5px 12px; border-radius: 10px; cursor: pointer; font-size: 12px; }
+    .btn { background: linear-gradient(90deg, #ff2a85, #7928ca); border: none; color: #fff; padding: 9px 14px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    .btn-cyan { background: linear-gradient(90deg, #00c6ff, #0072ff); }
+    .btn-danger { background: linear-gradient(90deg, #ef4444, #991b1b); }
+    .input, textarea, select {
+      width: 100%; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; padding: 8px 10px; border-radius: 10px; font-size: 12px; margin-bottom: 8px; outline: none;
+    }
+    .card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 11px; margin-bottom: 9px; }
+    .empty { text-align: center; color: #94a3b8; font-size: 12px; padding: 20px 10px; border: 1px dashed rgba(255,255,255,0.18); border-radius: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip {
+      background: rgba(37, 211, 102, 0.16); border: 1px solid rgba(37, 211, 102, 0.45);
+      color: #dcfce7; border-radius: 999px; padding: 4px 10px; font-size: 11px; cursor: pointer;
+    }
+    .small { font-size: 11px; color: #94a3b8; }
+    .balance { font-size: 28px; font-weight: 800; color: #00e5ff; margin: 6px 0; }
+    .home-bar { width: 120px; height: 5px; background: rgba(255,255,255,0.45); border-radius: 10px; margin: 8px auto 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="phone" id="phoneFrame">
+  <div class="notch"></div>
+  <div class="screen">
+
+    <!-- شاشة الترحيب -->
+    <div class="view active" id="welcomeView">
+      <div class="welcome-title">Welcome to Top Town</div>
+      <div class="welcome-sub">Private Encrypted Mobile OS</div>
+      <button class="btn" onclick="openView('lockView')">Enter Phone</button>
+    </div>
+
+    <!-- شاشة القفل -->
+    <div class="view" id="lockView">
+      <div style="font-size:15px;font-weight:600;">أدخل الرمز السري</div>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="lock-msg" id="lockMsg"></div>
+      <div class="keypad">
+        <button class="key" onclick="pressPin('1')">1</button><button class="key" onclick="pressPin('2')">2</button><button class="key" onclick="pressPin('3')">3</button>
+        <button class="key" onclick="pressPin('4')">4</button><button class="key" onclick="pressPin('5')">5</button><button class="key" onclick="pressPin('6')">6</button>
+        <button class="key" onclick="pressPin('7')">7</button><button class="key" onclick="pressPin('8')">8</button><button class="key" onclick="pressPin('9')">9</button>
+        <button class="key" onclick="clearPin()">C</button><button class="key" onclick="pressPin('0')">0</button><button class="key" onclick="delPin()">⌫</button>
+      </div>
+      <div class="small" style="margin-top:16px;">الرمز الافتراضي: 1234</div>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
+    <div class="view" id="homeView">
+      <div class="status-time" id="clock">00:00</div>
+      <div class="status-sub">TOP TOWN • <span id="homePhone"></span></div>
+      <div class="app-grid">
+        <button class="app-btn" onclick="openView('waView')"><div class="app-icon ic-wa">💬</div><div class="app-name">واتساب</div></button>
+        <button class="app-btn" onclick="openView('bankView')"><div class="app-icon ic-bank">🏦</div><div class="app-name">البنك</div></button>
+        <button class="app-btn" onclick="openView('darkView')"><div class="app-icon ic-dark">🕸️</div><div class="app-name">دارك ويب</div></button>
+        <button class="app-btn" onclick="openView('xView')"><div class="app-icon ic-x">𝕏</div><div class="app-name">إكس</div></button>
+        <button class="app-btn" onclick="openView('ttView')"><div class="app-icon ic-tt">♪</div><div class="app-name">تيك توك</div></button>
+        <button class="app-btn" onclick="openView('setView')"><div class="app-icon ic-set">⚙️</div><div class="app-name">الإعدادات</div></button>
+      </div>
+    </div>
+
+    <!-- واتساب (أرقام + أدعية) -->
+    <div class="view" id="waView" style="background:#0b141a;">
+      <div class="app-header">
+        <div>
+          <strong>💬 واتساب</strong>
+          <div class="small" id="myNumberLabel">رقمي: 0500000001</div>
+        </div>
+        <button class="back-btn" onclick="openView('homeView')">رجوع</button>
+      </div>
+
+      <select id="waQuickNum" onchange="pickQuickNumber()">
+        <option value="">اختر رقم سريع (أو اكتب رقم تحت)</option>
+        <option value="0500000002">0500000002 - رقم 2</option>
+        <option value="0500000003">0500000003 - رقم 3</option>
+        <option value="0500000004">0500000004 - رقم 4</option>
+        <option value="0500000005">0500000005 - رقم 5</option>
+      </select>
+      <input class="input" id="waTo" placeholder="رقم الجوال المستهدف (مثال: 0500000002)" />
+
+      <div class="chips">
+        <button class="chip" onclick="sendDua('اللهم بارك له ووفقه')">اللهم بارك له ووفقه</button>
+        <button class="chip" onclick="sendDua('الله يعافيك ويحفظك')">الله يعافيك ويحفظك</button>
+        <button class="chip" onclick="sendDua('جزاك الله خيرًا')">جزاك الله خيرًا</button>
+        <button class="chip" onclick="sendDua('الله يرزقك من واسع فضله')">الله يرزقك من واسع فضله</button>
+      </div>
+
+      <div class="row">
+        <input class="input" id="waText" placeholder="اكتب دعاء أو رسالة..." style="margin-bottom:0;" />
+        <button class="btn" style="background:#25d366;" onclick="sendWA()">إرسال</button>
+      </div>
+      <div id="waList" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- البنك -->
+    <div class="view" id="bankView" style="background:#071326;">
+      <div class="app-header">
+        <strong>🏦 البنك</strong>
+        <button class="back-btn" onclick="openView('homeView')">رجوع</button>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="small">الرصيد المتاح</div>
+        <div class="balance" id="bankBalance">1,000 ر.س</div>
+      </div>
+      <div class="card">
+        <input class="input" id="bankTo" placeholder="رقم حساب/جوال المستلم (للتحويل)" />
+        <input class="input" id="bankAmt" type="number" placeholder="المبلغ بالريال" />
+        <div class="row">
+          <button class="btn btn-cyan" style="flex:1;" onclick="bankAction('deposit')">إيداع</button>
+          <button class="btn" style="flex:1;" onclick="bankAction('withdraw')">سحب</button>
+          <button class="btn" style="flex:1;background:#10b981;" onclick="bankAction('transfer')">تحويل</button>
+        </div>
+      </div>
+      <div class="small" style="margin:6px 0;">سجل العمليات</div>
+      <div id="bankList"></div>
+    </div>
+
+    <!-- دارك ويب -->
+    <div class="view" id="darkView" style="background:#090011;">
+      <div class="app-header"><strong style="color:#c084fc;">🕸️ Dark Web</strong><button class="back-btn" onclick="openView('homeView')">رجوع</button></div>
+      <input class="input" id="darkTitle" placeholder="عنوان العرض أو الطلب" />
+      <input class="input" id="darkPrice" placeholder="السعر (اختياري)" />
+      <button class="btn" style="width:100%;margin-bottom:12px;background:#7e22ce;" onclick="addDark()">نشر مشفّر</button>
+      <div id="darkList"></div>
+    </div>
+
+    <!-- إكس -->
+    <div class="view" id="xView" style="background:#000;">
+      <div class="app-header"><strong>𝕏</strong><button class="back-btn" onclick="openView('homeView')">رجوع</button></div>
+      <textarea id="xText" rows="2" placeholder="ماذا يحدث في توب تاون؟"></textarea>
+      <button class="btn btn-cyan" style="width:100%;margin-bottom:12px;" onclick="addX()">نشر</button>
+      <div id="xList"></div>
+    </div>
+
+    <!-- تيك توك -->
+    <div class="view" id="ttView" style="background:#050505;">
+      <div class="app-header"><strong>♪ تيك توك</strong><button class="back-btn" onclick="openView('homeView')">رجوع</button></div>
+      <input class="input" id="ttUser" placeholder="اسم الحساب @" />
+      <input class="input" id="ttCaption" placeholder="وصف المقطع" />
+      <button class="btn" style="width:100%;margin-bottom:12px;background:#ff0050;" onclick="addTT()">نشر مقطع</button>
+      <div id="ttList"></div>
+    </div>
+
+    <!-- الإعدادات -->
+    <div class="view" id="setView" style="background:#0f172a;">
+      <div class="app-header"><strong>⚙️ الإعدادات</strong><button class="back-btn" onclick="openView('homeView')">رجوع</button></div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">رقمي الخاص في توب تاون</div>
+        <div class="row">
+          <input class="input" id="myPhoneInput" placeholder="مثال: 0500000001" style="margin-bottom:0;" />
+          <button class="btn btn-cyan" onclick="savePhoneNumber()">حفظ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">تغيير الرمز السري (4 أرقام)</div>
+        <div class="row">
+          <input class="input" id="newPin" maxlength="4" placeholder="الرمز الجديد" style="margin-bottom:0;" />
+          <button class="btn" onclick="savePin()">حفظ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">تغيير الخلفية</div>
+        <input class="input" id="wallUrl" placeholder="رابط صورة (URL)" />
+        <div class="row">
+          <button class="btn btn-cyan" style="flex:1;" onclick="setWallpaperUrl()">تطبيق الرابط</button>
+          <button class="btn" style="flex:1;" onclick="cyclePresetWall()">خلفية نيون</button>
+        </div>
+        <input type="file" accept="image/*" style="margin-top:8px;font-size:11px;width:100%;" onchange="uploadWallpaper(event)" />
+      </div>
+
+      <div class="card">
+        <button class="btn" style="width:100%;margin-bottom:8px;" onclick="openView('lockView')">قفل الجوال الآن</button>
+        <button class="btn btn-danger" style="width:100%;" onclick="resetAll()">إعادة ضبط (تفريغ + بنك 1000)</button>
+      </div>
+    </div>
+
+  </div>
+  <div class="home-bar" onclick="homeBarAction()"></div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'top_town_phone_v3';
+  const presets = [
+    'linear-gradient(160deg, #1a0033, #0f172a 60%, #2d0a31)',
+    'linear-gradient(160deg, #001219, #005f73 50%, #9b2226)',
+    'linear-gradient(160deg, #240046, #ff006e 60%, #3a86ff)',
+    'linear-gradient(160deg, #0d1b2a, #1b263b 60%, #415a77)'
+  ];
+
+  const defaultData = () => ({
+    phoneNumber: '0500000001',
+    pin: '1234',
+    wall: presets[0],
+    wallIdx: 0,
+    balance: 1000,
+    txs: [], wa: [], dark: [], x: [], tt: []
+  });
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData();
+  let enteredPin = '';
+  let currentView = 'welcomeView';
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function applyWallpaper() {
+    const f = document.getElementById('phoneFrame');
+    f.style.backgroundImage = state.wall.startsWith('linear-gradient') ? state.wall : `url('${state.wall}')`;
+  }
+  function openView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    currentView = id;
+    if (id === 'lockView') clearPin();
+    renderAll();
+  }
+  function homeBarAction() { if (currentView !== 'welcomeView' && currentView !== 'lockView') openView('homeView'); }
+
+  function updateDots() { document.querySelectorAll('.pin-dot').forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length)); }
+  function pressPin(n) {
+    if (enteredPin.length >= 4) return;
+    enteredPin += n; document.getElementById('lockMsg').textContent = ''; updateDots();
+    if (enteredPin.length === 4) {
+      if (enteredPin === state.pin) openView('homeView');
+      else { document.getElementById('lockMsg').textContent = 'الرمز غير صحيح'; setTimeout(clearPin, 450); }
+    }
+  }
+  function delPin() { enteredPin = enteredPin.slice(0, -1); updateDots(); }
+  function clearPin() { enteredPin = ''; updateDots(); }
+
+  function updateClock() {
+    const d = new Date();
+    document.getElementById('clock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  function pickQuickNumber() {
+    const v = document.getElementById('waQuickNum').value;
+    if (v) document.getElementById('waTo').value = v;
+  }
+  function sendWA(customText) {
+    const to = document.getElementById('waTo').value.trim();
+    const text = (customText ?? document.getElementById('waText').value).trim();
+    if (!to || !text) return;
+    state.wa.unshift({
+      from: state.phoneNumber,
+      to,
+      text,
+      time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+    });
+    if (!customText) document.getElementById('waText').value = '';
+    save(); renderAll();
+  }
+  function sendDua(dua) {
+    const to = document.getElementById('waTo').value.trim();
+    if (!to) { alert('اختر أو اكتب رقم المستلم أولاً'); return; }
+    sendWA('🤲 ' + dua);
+  }
+
+  function bankAction(type) {
+    const amt = Number(document.getElementById('bankAmt').value);
+    const to = document.getElementById('bankTo').value.trim() || 'غير محدد';
+    if (!amt || amt <= 0) return;
+    if ((type === 'withdraw' || type === 'transfer') && amt > state.balance) { alert('الرصيد غير كافٍ'); return; }
+    if (type === 'deposit') { state.balance += amt; state.txs.unshift({ label: 'إيداع', amt: `+${amt}` }); }
+    else if (type === 'withdraw') { state.balance -= amt; state.txs.unshift({ label: 'سحب', amt: `-${amt}` }); }
+    else { state.balance -= amt; state.txs.unshift({ label: `تحويل إلى ${to}`, amt: `-${amt}` }); }
+    document.getElementById('bankAmt').value = ''; document.getElementById('bankTo').value = '';
+    save(); renderAll();
+  }
+
+  function addDark() {
+    const title = document.getElementById('darkTitle').value.trim();
+    const price = document.getElementById('darkPrice').value.trim();
+    if (!title) return;
+    state.dark.unshift({ title, price });
+    document.getElementById('darkTitle').value = ''; document.getElementById('darkPrice').value = '';
+    save(); renderAll();
+  }
+  function addX() {
+    const text = document.getElementById('xText').value.trim();
+    if (!text) return;
+    state.x.unshift({ text, time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) });
+    document.getElementById('xText').value = ''; save(); renderAll();
+  }
+  function addTT() {
+    const user = document.getElementById('ttUser').value.trim() || '@top_town';
+    const caption = document.getElementById('ttCaption').value.trim();
+    if (!caption) return;
+    state.tt.unshift({ user, caption }); document.getElementById('ttCaption').value = ''; save(); renderAll();
+  }
+
+  function savePhoneNumber() {
+    const p = document.getElementById('myPhoneInput').value.trim();
+    if (!p) return;
+    state.phoneNumber = p; save(); renderAll(); alert('تم حفظ رقمك');
+  }
+  function savePin() {
+    const p = document.getElementById('newPin').value.trim();
+    if (!/^\d{4}$/.test(p)) { alert('أدخل 4 أرقام فقط'); return; }
+    state.pin = p; save(); document.getElementById('newPin').value = ''; alert('تم تغيير الرمز');
+  }
+  function setWallpaperUrl() { const url = document.getElementById('wallUrl').value.trim(); if (!url) return; state.wall = url; save(); applyWallpaper(); }
+  function cyclePresetWall() { state.wallIdx = (state.wallIdx + 1) % presets.length; state.wall = presets[state.wallIdx]; save(); applyWallpaper(); }
+  function uploadWallpaper(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader(); reader.onload = () => { state.wall = reader.result; save(); applyWallpaper(); }; reader.readAsDataURL(file);
+  }
+  function resetAll() {
+    if (!confirm('تأكيد تفريغ جميع التطبيقات وإرجاع البنك إلى 1,000 ر.س؟')) return;
+    state = defaultData(); save(); applyWallpaper(); renderAll(); alert('تمت إعادة الضبط');
+  }
+
+  function renderAll() {
+    document.getElementById('homePhone').textContent = state.phoneNumber;
+    document.getElementById('myNumberLabel').textContent = 'رقمي: ' + state.phoneNumber;
+    document.getElementById('myPhoneInput').value = state.phoneNumber;
+    document.getElementById('bankBalance').textContent = state.balance.toLocaleString('en-US') + ' ر.س';
+
+    document.getElementById('waList').innerHTML = state.wa.length
+      ? state.wa.map(m => `<div class="card"><div class="small">من ${m.from} إلى ${m.to} • ${m.time}</div><div style="margin-top:4px;font-size:13px;">${m.text}</div></div>`).join('')
+      : `<div class="empty">لا توجد محادثات بعد</div>`;
+
+    document.getElementById('bankList').innerHTML = state.txs.length
+      ? state.txs.map(t => `<div class="card row" style="justify-content:space-between;"><span>${t.label}</span><strong style="color:${t.amt.startsWith('+') ? '#22c55e' : '#ff6b81'};direction:ltr;">${t.amt} ر.س</strong></div>`).join('')
+      : `<div class="empty">لا توجد عمليات مسجلة</div>`;
+
+    document.getElementById('darkList').innerHTML = state.dark.length
+      ? state.dark.map(d => `<div class="card" style="border-color:#7e22ce;"><strong>${d.title}</strong>${d.price ? `<div class="small" style="color:#c084fc;margin-top:4px;">${d.price}</div>` : ''}</div>`).join('')
+      : `<div class="empty">السوق المشفر فارغ حالياً</div>`;
+
+    document.getElementById('xList').innerHTML = state.x.length
+      ? state.x.map(p => `<div class="card"><div style="font-size:13px;">${p.text}</div><div class="small" style="margin-top:4px;">${p.time}</div></div>`).join('')
+      : `<div class="empty">لا توجد تغريدات بعد</div>`;
+
+    document.getElementById('ttList').innerHTML = state.tt.length
+      ? state.tt.map(v => `<div class="card" style="border-color:#ff0050;"><strong>${v.user}</strong><div style="margin-top:4px;font-size:13px;">${v.caption}</div></div>`).join('')
+      : `<div class="empty">لا توجد مقاطع بعد</div>`;
+  }
+
+  applyWallpaper(); renderAll();
+</script>
+</body>
+</html>
